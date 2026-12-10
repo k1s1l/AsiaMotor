@@ -21,6 +21,12 @@ export interface Env {
   ALLOWED_ORIGINS?: string
   /** override of the provider's endpoint (tests) */
   MAIL_API_URL?: string
+  /** Telegram bot token from @BotFather: orders and requests also go to Telegram */
+  TELEGRAM_BOT_TOKEN?: string
+  /** chat id(s) that receive them, comma separated (a person, a group or a channel) */
+  TELEGRAM_CHAT_ID?: string
+  /** override of the Telegram API base (tests) */
+  TELEGRAM_API_URL?: string
 }
 
 type Kind = 'order' | 'callback' | 'vin' | 'feedback' | 'product'
@@ -81,7 +87,7 @@ function limited(ip: string) {
 }
 
 // ------------------------------------------------------------------ messages
-interface Mail {
+export interface Mail {
   subject: string
   rows: [string, string][]
   table?: { head: string[]; rows: string[][]; total?: string }
@@ -235,6 +241,41 @@ async function sendMail(env: Env, m: Mail) {
   if (!res.ok) throw new Error(`mail provider answered ${res.status}: ${(await res.text()).slice(0, 300)}`)
 }
 
+// ------------------------------------------------------------------ telegram
+const TG_LIMIT = 4000 // Telegram allows 4096 characters per message
+
+/** the same message as the e-mail, as Telegram HTML: bold subject, field lines, then the items */
+export function telegramText(m: Mail) {
+  const head = [`<b>${esc(m.subject)}</b>`, '', ...m.rows.filter(([, v]) => v && v !== '—').map(([k, v]) => `<b>${esc(k)}:</b> ${esc(v)}`)]
+  const items = m.table
+    ? ['', ...m.table.rows.map((r, i) => `${i + 1}. ${esc(r[0])}\n   арт. ${esc(r[1])} · код ${esc(r[2])} · ${esc(r[3])} шт × ${esc(r[4])} = <b>${esc(r[5])}</b>`), ...(m.table.total ? ['', `<b>Разом: ${esc(m.table.total)}</b>`] : [])]
+    : []
+  // cut by whole lines, never inside a tag, so Telegram can still parse the HTML
+  const tail = '\n…\n<i>Повний список — у листі на пошту.</i>'
+  const lines = [...head, ...items]
+  let out = ''
+  for (const line of lines) {
+    const next = out ? `${out}\n${line}` : line
+    if (next.length > TG_LIMIT - tail.length) return out + tail
+    out = next
+  }
+  return out
+}
+
+async function sendTelegram(env: Env, m: Mail) {
+  const chats = (env.TELEGRAM_CHAT_ID ?? '').split(',').map((s) => s.trim()).filter(Boolean)
+  const base = (env.TELEGRAM_API_URL ?? 'https://api.telegram.org').replace(/\/$/, '')
+  const text = telegramText(m)
+  for (const chat_id of chats) {
+    const res = await fetch(`${base}/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id, text, parse_mode: 'HTML', disable_web_page_preview: true }),
+    })
+    if (!res.ok) throw new Error(`telegram answered ${res.status}: ${(await res.text()).slice(0, 300)}`)
+  }
+}
+
 // ------------------------------------------------------------------ entry
 function json(body: unknown, status: number, cors: Record<string, string>) {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...cors } })
@@ -278,15 +319,17 @@ export async function handle(req: Request, env: Env, kindParam: string, ip = '')
     throw e
   }
 
-  if (!env.MAIL_API_KEY || !env.MAIL_FROM || !env.MAIL_TO) {
-    console.error('mail is not configured: set MAIL_API_KEY, MAIL_FROM and MAIL_TO')
+  // channels: e-mail and/or Telegram. The request counts as delivered if at least one channel took it,
+  // so a broken mail key does not lose an order that Telegram received (and the other way round).
+  const channels: [string, () => Promise<void>][] = []
+  if (env.MAIL_API_KEY && env.MAIL_FROM && env.MAIL_TO) channels.push(['mail', () => sendMail(env, mail)])
+  if (env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) channels.push(['telegram', () => sendTelegram(env, mail)])
+  if (!channels.length) {
+    console.error('no delivery channel: set MAIL_API_KEY, MAIL_FROM, MAIL_TO and/or TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID')
     return json({ ok: false, error: 'config' }, 503, cors)
   }
-  try {
-    await sendMail(env, mail)
-  } catch (e) {
-    console.error(e)
-    return json({ ok: false, error: 'mail' }, 502, cors)
-  }
+  const results = await Promise.allSettled(channels.map(([, run]) => run()))
+  results.forEach((r, i) => r.status === 'rejected' && console.error(`${channels[i][0]} failed:`, r.reason))
+  if (!results.some((r) => r.status === 'fulfilled')) return json({ ok: false, error: 'mail' }, 502, cors)
   return json({ ok: true, id: mail.id }, 200, cors)
 }
