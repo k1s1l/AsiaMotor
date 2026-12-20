@@ -38,10 +38,10 @@ export function Footer() {
             <a href={company.mapUrl} target="_blank" rel="noreferrer" className="mt-2 flex items-start gap-3 text-[15px] text-white/75 hover:text-white">
               <MapPin size={16} className="mt-1 shrink-0 text-accent" /> {company.address[lang]}
             </a>
-            <p className="mt-1 pl-7 text-[13px] text-white/45">{t.info.schedule}</p>
+            <p className="mt-1 pl-7 text-[13px] text-white/55">{t.info.schedule}</p>
           </div>
           <nav className="lg:col-span-3" aria-label={t.footer.categories}>
-            <p className="text-[13px] font-semibold uppercase tracking-wider text-white/45">{t.footer.categories}</p>
+            <p className="text-[13px] font-semibold uppercase tracking-wider text-white/55">{t.footer.categories}</p>
             <ul className="mt-4 space-y-2.5 text-[15px] text-white/75">
               {taxonomy.map((c) => (
                 <li key={c.slug}>
@@ -53,7 +53,7 @@ export function Footer() {
             </ul>
           </nav>
           <nav className="lg:col-span-2" aria-label={t.home.brandsTitle}>
-            <p className="text-[13px] font-semibold uppercase tracking-wider text-white/45">{t.home.brandsTitle}</p>
+            <p className="text-[13px] font-semibold uppercase tracking-wider text-white/55">{t.home.brandsTitle}</p>
             <ul className="mt-4 space-y-2.5 text-[15px] text-white/75">
               {topMakes.map((m) => (
                 <li key={m.slug}>
@@ -63,10 +63,10 @@ export function Footer() {
                 </li>
               ))}
             </ul>
-            <ul className="mt-3 flex flex-wrap gap-x-2.5 gap-y-1 text-[13px] text-white/45">
+            <ul className="mt-3 flex flex-wrap gap-x-2.5 text-[13px] text-white/55">
               {otherMakes.map((m) => (
                 <li key={m.slug}>
-                  <Link to={`/cars/${m.slug}`} className="hover:text-white">
+                  <Link to={`/cars/${m.slug}`} className="inline-block py-1 hover:text-white">
                     {m.name}
                   </Link>
                 </li>
@@ -74,7 +74,7 @@ export function Footer() {
             </ul>
           </nav>
           <nav className="col-span-2 lg:col-span-3" aria-label={t.footer.shop}>
-            <p className="text-[13px] font-semibold uppercase tracking-wider text-white/45">{t.footer.shop}</p>
+            <p className="text-[13px] font-semibold uppercase tracking-wider text-white/55">{t.footer.shop}</p>
             <ul className="mt-4 space-y-2.5 text-[15px] text-white/75">
               <li>
                 <Link to="/catalog" className="hover:text-white">
@@ -99,7 +99,7 @@ export function Footer() {
             </ul>
           </nav>
         </div>
-        <div className="flex flex-col gap-4 py-8 text-[12.5px] leading-relaxed text-white/45 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex flex-col gap-4 py-8 text-[12.5px] leading-relaxed text-white/55 sm:flex-row sm:items-start sm:justify-between">
           <p className="max-w-3xl">
             © {new Date().getFullYear()} Asia Motor · {t.footer.tagline}
             <br />

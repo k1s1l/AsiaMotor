@@ -80,7 +80,7 @@ export function CartPage() {
                     <ProductImage p={p} className="aspect-square" />
                   </Link>
                   <div className="min-w-0 space-y-1.5">
-                    <span className="font-mono text-[12px] text-ink/50">{p.article || p.code}</span>
+                    <span className="font-mono text-[12px] text-ink/65">{p.article || p.code}</span>
                     <Link to={productPath(p)} className="block font-semibold leading-snug hover:text-accent">
                       {p.name[lang]}
                     </Link>
@@ -169,7 +169,7 @@ export function CheckoutPage() {
   if (!lines.length)
     return (
       <div className="min-h-[70vh] bg-paper pt-[140px] text-center text-ink">
-        <p className="font-display text-xl font-semibold uppercase">{t.cart.empty}</p>
+        <h1 className="font-display text-xl font-semibold uppercase">{t.cart.empty}</h1>
         <Link to="/catalog" className="btn btn-dark mt-6">
           {t.cart.toCatalog}
         </Link>
@@ -248,7 +248,7 @@ export function CheckoutPage() {
                   <div className="space-y-3">
                     <div className="grid gap-2">{(['card', 'cod'] as const).map((m) => radio('payment', m, t.checkout.payments[m], m === 'cod' && prepaid))}</div>
                     {err('payment') && <p className="text-[12.5px] text-red-600">{err('payment')}</p>}
-                    <p className="flex gap-2 text-[13px] text-ink/55">
+                    <p className="flex gap-2 text-[13px] text-ink/65">
                       <Info size={15} className="mt-0.5 shrink-0" /> {prepaid ? t.checkout.codBlocked : t.checkout.paymentNote}
                     </p>
                     <Field id="co-comment" label={t.checkout.comment} value={form.comment} onChange={set('comment')} area />
@@ -285,7 +285,7 @@ export function CheckoutPage() {
                     t.checkout.submit
                   )}
                 </button>
-                <p className="text-[12.5px] leading-relaxed text-ink/50">{t.checkout.consent}</p>
+                <p className="text-[12.5px] leading-relaxed text-ink/65">{t.checkout.consent}</p>
               </div>
             }
           />

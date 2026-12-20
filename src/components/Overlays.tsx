@@ -4,7 +4,7 @@ import { ArrowRight, ArrowUpRight, Minus, Phone, Plus, ShoppingBag, Trash2, X } 
 import { useI18n } from '../i18n'
 import { useStore } from '../store'
 import { formatPrice, getProductById, type Product } from '../data/catalog'
-import { taxonomy } from '../data/taxonomy'
+import { taxonomy, small } from '../data/taxonomy'
 import { company } from '../data/company'
 import { lockScroll } from '../lib/motion'
 import { Logo } from './Logo'
@@ -85,7 +85,7 @@ function CatalogPanel() {
           {taxonomy.map((c) => (
             <div key={c.slug}>
               <Link to={`/catalog/${c.slug}`} className="group flex items-center gap-3">
-                <img src={c.image} alt="" className="h-11 w-14 rounded-lg object-cover" loading="lazy" />
+                <img src={small(c.image)} alt="" className="h-11 w-14 rounded-lg object-cover" loading="lazy" />
                 <span className="text-[15px] font-bold group-hover:text-accent">{c[lang]}</span>
               </Link>
               <ul className="mt-2.5 space-y-1 pl-[68px] text-[14px] text-white/60">
@@ -243,7 +243,7 @@ function CartDrawer() {
             <div>
               <ShoppingBag size={40} className="mx-auto text-ink/20" />
               <p className="mt-4 font-display text-xl font-semibold uppercase">{t.cart.empty}</p>
-              <p className="mx-auto mt-2 max-w-xs text-sm text-ink/55">{t.cart.emptyHint}</p>
+              <p className="mx-auto mt-2 max-w-xs text-sm text-ink/65">{t.cart.emptyHint}</p>
               <Link to="/catalog" className="btn btn-dark mt-6">
                 {t.cart.toCatalog}
               </Link>
@@ -260,7 +260,7 @@ function CartDrawer() {
                   <Link to={productPath(p)} className="line-clamp-2 text-[14px] font-semibold leading-snug hover:text-accent">
                     {p.name[lang]}
                   </Link>
-                  <p className="mt-0.5 font-mono text-[11.5px] text-ink/50">{p.article || p.code}</p>
+                  <p className="mt-0.5 font-mono text-[11.5px] text-ink/65">{p.article || p.code}</p>
                   <div className="mt-2 flex items-center justify-between">
                     <div className="flex items-center rounded-lg border border-ink/15">
                       <button className="grid h-8 w-8 place-items-center" onClick={() => setQty(p.id, qty - 1)} aria-label="−1">

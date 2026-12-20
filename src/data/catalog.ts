@@ -36,6 +36,8 @@ export interface Product {
   stock: Stock
   compat: Compat[]
   images: string[]
+  /** 400 px copy of the first photo for cards (public/products/thumb/), when it is a local file */
+  thumb?: string
 }
 
 /** date of the price list the catalogue was built from (YYYY-MM-DD) */
@@ -57,6 +59,9 @@ export function slugify(s: string) {
     .replace(/^-|-$/g, '')
 }
 
+/** 400 px copy of a local product photo (public/products/thumb/, made by the importer) */
+export const thumbOf = (src: string) => (/^https?:\/\//.test(src) ? src : src.replace(/products\/([^/]+)\.[^.]+$/, 'products/thumb/$1.webp'))
+
 export const products: Product[] = data.products.map((p) => ({
   id: p.id,
   slug: p.slug,
@@ -75,6 +80,7 @@ export const products: Product[] = data.products.map((p) => ({
   }),
   // local files are served from public/, links from the price list are used as they are
   images: p.images.map((src) => (/^https:\/\//.test(src) ? src : asset(src))),
+  thumb: p.images[0] && !/^https:\/\//.test(p.images[0]) ? asset(thumbOf(p.images[0])) : undefined,
 }))
 
 const bySlug = new Map(products.map((p) => [p.slug, p]))
@@ -121,14 +127,50 @@ export interface Query {
   sort?: Sort
 }
 
+/**
+ * Search key: lower case, Ukrainian and Russian spellings folded together (і/ї/ы → и, є/э → е, ґ → г),
+ * and Cyrillic letters that look Latin mapped to Latin, so "Т11" typed in Cyrillic finds "T11".
+ */
+const FOLD: Record<string, string> = { і: 'и', ї: 'и', ы: 'и', й: 'и', є: 'е', э: 'е', ё: 'е', ґ: 'г', ь: '', ъ: '', "'": '', 'ʼ': '', '’': '', а: 'a', в: 'b', е: 'e', к: 'k', м: 'm', н: 'h', о: 'o', р: 'p', с: 'c', т: 't', х: 'x', у: 'y' }
+const fold = (s: string) => norm(s).replace(/[іїыйєэёґьъ'ʼ’авекмнорстху]/g, (ch) => FOLD[ch])
+
+/**
+ * The price list names parts mostly in Russian; buyers type Ukrainian. Stems on the left are
+ * Ukrainian (or a second Russian word), on the right the stem used in the names.
+ */
+const SYNONYMS: [string, string][] = [
+  ['важел', 'рычаг'], ['важил', 'рычаг'], ['гальм', 'тормоз'], ['лихтар', 'фонар'], ['дзеркал', 'зеркал'], ['свичк', 'свеч'], ['свичок', 'свеч'],
+  ['зчепл', 'сцепл'], ['пидшипн', 'подшипн'], ['кульов', 'шаров'], ['склоочисн', 'стеклоочист'], ['двирник', 'дворник'], ['щитк', 'щетк'],
+  ['двер', 'двер'], ['крил', 'крыл'], ['мастил', 'смазк'], ['олив', 'масл'], ['паливн', 'топлив'], ['рульов', 'рулев'], ['пильник', 'пыльник'],
+  ['ланцюг', 'цеп'], ['ремин', 'ремен'], ['ремен', 'ремн'], ['кришк', 'крышк'], ['скло', 'стекл'], ['повитрян', 'воздушн'], ['двигун', 'двигател'],
+  ['ущильн', 'уплотн'], ['вижимн', 'выжимн'], ['пидрамн', 'подрамн'], ['натягувач', 'натяжит'], ['поворотн', 'поворот'], ['протитуман', 'противотуман'],
+  ['пичк', 'печк'], ['опалюв', 'отопит'], ['охолодж', 'охлажд'], ['вихлопн', 'выхлопн'], ['глушник', 'глушител'], ['патрубк', 'патрубок'],
+  ['колодк', 'колодк'], ['багажник', 'багажник'], ['капот', 'капот'], ['запалюв', 'зажиган'], ['котушк', 'катушк'], ['датчик', 'датчик'],
+  ['перемикач', 'переключат'], ['замок', 'замок'], ['ручк', 'ручк'], ['накладк', 'накладк'], ['решитк', 'решетк'], ['кронштейн', 'кронштейн'],
+  ['шрус', 'шрус'], ['пиввис', 'полуос'], ['маточин', 'ступиц'], ['стойк', 'стойк'], ['стийк', 'стойк'], ['наконечн', 'наконечн'], ['тяг', 'тяг'],
+  ['сальник', 'сальник'], ['прокладк', 'прокладк'], ['помп', 'помп'], ['термостат', 'термостат'], ['бачок', 'бачок'], ['омивач', 'омыват'],
+  ['вентилятор', 'вентилятор'], ['диск', 'диск'], ['барабан', 'барабан'], ['супорт', 'суппорт'], ['шланг', 'шланг'], ['трос', 'трос'],
+  ['фильтр', 'фильтр'], ['моторн', 'моторн'], ['масл', 'олив'], ['стекл', 'скло'], ['тормоз', 'гальм'], ['рычаг', 'важел'],
+].map(([a, b]) => [fold(a), fold(b)])
+
+/** All spellings a search word may appear in. */
+function variants(term: string): string[] {
+  // only the longest matching stem: "склоочисник" must not fall back to plain "скло" (glass)
+  const hits = SYNONYMS.filter(([a]) => term.startsWith(a))
+  const len = Math.max(0, ...hits.map(([a]) => a.length))
+  const out = new Set([term])
+  for (const [a, b] of hits) if (a.length === len) out.add(b + term.slice(a.length)).add(b)
+  return [...out]
+}
+
 export function searchText(p: Product) {
-  return norm([p.name.ua, p.article, p.code, ...p.compat.map(compatLabel)].join(' '))
+  return fold([p.name.ua, p.article, p.code, ...p.compat.map(compatLabel)].join(' '))
 }
 const haystack = new Map(products.map((p) => [p.id, searchText(p)]))
 
 export function query(q: Query): Product[] {
-  const terms = (q.q ?? '').toLowerCase().split(/\s+/).map(norm).filter(Boolean)
-  const whole = norm(q.q ?? '')
+  const terms = (q.q ?? '').toLowerCase().split(/\s+/).map(fold).filter(Boolean).map(variants)
+  const whole = fold(q.q ?? '')
   const list = products.filter((p) => {
     if (q.cat && p.cat !== q.cat) return false
     if (q.sub && p.sub !== q.sub) return false
@@ -138,13 +180,13 @@ export function query(q: Query): Product[] {
     if (q.priceMax && p.price > q.priceMax) return false
     if (terms.length) {
       const h = haystack.get(p.id)!
-      if (!terms.every((t) => h.includes(t))) return false
+      if (!terms.every((alts) => alts.some((t) => h.includes(t)))) return false
     }
     return true
   })
   const s = q.sort ?? 'relevance'
   // relevance: an exact article or code match first, then alphabetical
-  const exact = (p: Product) => (whole && (norm(p.article) === whole || norm(p.code) === whole) ? 0 : 1)
+  const exact = (p: Product) => (whole && (fold(p.article) === whole || fold(p.code) === whole) ? 0 : 1)
   const byName = (a: Product, b: Product) => a.name.ua.localeCompare(b.name.ua, 'uk')
   return [...list].sort((a, b) =>
     s === 'price-asc' ? a.price - b.price : s === 'price-desc' ? b.price - a.price : s === 'name' ? byName(a, b) : exact(a) - exact(b) || byName(a, b),

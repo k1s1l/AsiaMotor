@@ -8,7 +8,7 @@ function Field({ id, label, value, onChange, options, disabled, dark }: { id: st
   const { t } = useI18n()
   return (
     <label htmlFor={id} className={`relative block rounded-xl border transition-colors ${dark ? 'border-white/15 bg-white/5 focus-within:border-white/50' : 'border-ink/12 bg-white focus-within:border-ink/50'} ${disabled ? 'opacity-45' : ''}`}>
-      <span className={`block px-3.5 pt-2 text-[12px] font-medium ${dark ? 'text-white/55' : 'text-ink/55'}`}>{label}</span>
+      <span className={`block px-3.5 pt-2 text-[12px] font-medium ${dark ? 'text-white/55' : 'text-ink/65'}`}>{label}</span>
       <select
         id={id}
         value={value}

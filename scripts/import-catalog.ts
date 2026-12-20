@@ -9,8 +9,9 @@
 // A product listed under several models becomes one product with several compatible cars.
 // Photos: put files into public/products/ named by the article or the 1C code
 // (1301100XKZ36A.jpg, 1301100XKZ36A-2.jpg …), or add a column "Фото" with links to the sheet.
-import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs'
+import { readdirSync, writeFileSync, existsSync } from 'node:fs'
 import XLSX from 'xlsx'
+import { makeThumbs } from './make-thumbs'
 import { rules, fold, notVehicles, modelNames } from './catalog-rules'
 import { allCategories as taxonomy } from '../src/data/taxonomy'
 
@@ -70,6 +71,9 @@ if (existsSync(photoDir))
     .map(({ f, m }) => ({ f, k: photoKey(m![1]), n: Number(m![2] ?? 1) }))
     .sort((a, b) => a.k.localeCompare(b.k) || a.n - b.n))
     photos.set(k, [...(photos.get(k) ?? []), `products/${f}`])
+
+// small copies for product cards, the cart and search (see make-thumbs.ts)
+const thumbs = await makeThumbs(photoDir)
 
 // ------------------------------------------------------------------ walk the groups
 interface Out {
@@ -178,7 +182,7 @@ for (const p of list) perCat.set(p.cat, (perCat.get(p.cat) ?? 0) + 1)
 console.log(`price list: ${file} (${priceDate})`)
 console.log(`lines: ${lines}, unique products: ${products.size}, published: ${list.length}`)
 console.log(`makes: ${out.makes.length}, models: ${out.makes.reduce((n, m) => n + m.models.length, 0)}`)
-console.log(`with photos: ${list.filter((p) => p.images.length).length}, without compatibility (universal): ${list.filter((p) => !p.cars.length).length}`)
+console.log(`with photos: ${list.filter((p) => p.images.length).length} (new card thumbnails: ${thumbs.made}), without compatibility (universal): ${list.filter((p) => !p.cars.length).length}`)
 console.log('per category:', Object.fromEntries(taxonomy.map((c) => [c.slug, perCat.get(c.slug) ?? 0])))
 if (invalid.length) console.log(`\nwithout a price or name (${invalid.length}):\n  ` + invalid.map((p) => p.code).join('\n  '))
 if (conflicts.length) console.log(`\nsame code, different name/price (${conflicts.length}):\n  ` + conflicts.slice(0, 30).join('\n  '))

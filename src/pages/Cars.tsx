@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { useI18n } from '../i18n'
 import { useStore } from '../store'
 import { countBy, query } from '../data/catalog'
-import { taxonomy } from '../data/taxonomy'
+import { taxonomy, small } from '../data/taxonomy'
 import { findMake, findModel, makes } from '../data/vehicles'
 import { Crumbs } from '../components/shop/bits'
 import { ProductRail } from '../components/shop/ProductRail'
@@ -71,11 +71,11 @@ export function CarsPage() {
                 <li key={c.slug}>
                   <Link to={`/catalog/${c.slug}`} onClick={() => md && setCar({ make: mk.slug, model: md.slug })} className="img-zoom group flex items-center gap-3 overflow-hidden rounded-2xl border border-ink/10 bg-white p-2 pr-4 hover:border-ink/40">
                     <span className="h-16 w-20 shrink-0 overflow-hidden rounded-xl bg-ink">
-                      <img src={c.image} alt="" loading="lazy" className="h-full w-full object-cover" />
+                      <img src={small(c.image)} alt="" loading="lazy" className="h-full w-full object-cover" />
                     </span>
                     <span className="min-w-0">
                       <span className="block truncate text-[15px] font-semibold">{c[lang]}</span>
-                      <span className="text-[13px] text-ink/50">{cats.get(c.slug)}</span>
+                      <span className="text-[13px] text-ink/65">{cats.get(c.slug)}</span>
                     </span>
                   </Link>
                 </li>

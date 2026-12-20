@@ -70,7 +70,7 @@ export function SearchBox({ dark, autoFocus, onDone }: { dark?: boolean; autoFoc
                     <ProductImage p={p} className="h-12 w-12 shrink-0 overflow-hidden rounded-lg !p-0" compact />
                     <span className="min-w-0 flex-1">
                       <span className="line-clamp-1 text-[14px] font-semibold">{p.name[lang]}</span>
-                      <span className="font-mono text-[12px] text-ink/50">{p.article || p.code}</span>
+                      <span className="font-mono text-[12px] text-ink/65">{p.article || p.code}</span>
                     </span>
                     <span className="shrink-0 text-[14px] font-semibold tabular-nums">{formatPrice(p.price)}</span>
                   </button>
@@ -82,7 +82,7 @@ export function SearchBox({ dark, autoFocus, onDone }: { dark?: boolean; autoFoc
           )}
           <button type="submit" className="flex w-full items-center justify-between border-t border-ink/8 bg-ink/[0.03] px-4 py-3 text-[14px] font-semibold">
             {t.catalog.found(results.length)}
-            {car && <span className="text-[12.5px] font-normal text-ink/55">{t.catalog.forCar(carLabel(car))}</span>}
+            {car && <span className="text-[12.5px] font-normal text-ink/65">{t.catalog.forCar(carLabel(car))}</span>}
           </button>
         </div>
       )}

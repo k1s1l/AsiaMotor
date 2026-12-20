@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { useI18n } from "../i18n";
 import { useStore } from "../store";
-import { taxonomy, findCat, findSub } from "../data/taxonomy";
+import { taxonomy, findCat, findSub, small } from "../data/taxonomy";
 import {
   countBy,
   priceDate,
@@ -345,13 +345,13 @@ export function CatalogPage() {
                   className="flex items-center gap-2.5 rounded-xl border border-ink/10 bg-white py-1.5 pl-1.5 pr-3.5 text-[14px] font-medium transition-colors hover:border-ink/40"
                 >
                   <img
-                    src={s.image}
+                    src={s.image && small(s.image)}
                     alt=""
                     className="h-10 w-10 rounded-lg bg-[#e9e7e2] object-cover"
                     loading="lazy"
                   />
                   {s[lang]}
-                  <span className="text-[12px] text-ink/45">
+                  <span className="text-[12px] text-ink/60">
                     {subCounts.get(s.slug) ?? 0}
                   </span>
                 </Link>
@@ -444,7 +444,7 @@ export function CatalogPage() {
                       aria-label={
                         v === "grid" ? t.catalog.grid : t.catalog.list
                       }
-                      className={`grid h-9 w-9 place-items-center rounded-lg transition-colors ${view === v ? "bg-ink text-white" : "text-ink/50 hover:text-ink"}`}
+                      className={`grid h-9 w-9 place-items-center rounded-lg transition-colors ${view === v ? "bg-ink text-white" : "text-ink/65 hover:text-ink"}`}
                     >
                       {v === "grid" ? (
                         <LayoutGrid size={16} />
@@ -479,13 +479,14 @@ export function CatalogPage() {
               </div>
             )}
 
-            <p className="mt-4 flex items-start gap-2 text-[13px] text-ink/55">
+            <p className="mt-4 flex items-start gap-2 text-[13px] text-ink/65">
               <Info size={15} className="mt-0.5 shrink-0" />{" "}
               {t.catalog.updated(priceDate.split("-").reverse().join("."))}
             </p>
 
             {visible.length ? (
               <>
+                <h2 className="sr-only">{t.catalog.found(results.length)}</h2>
                 <ul
                   key={`${path}|${sp.toString()}|${car ? carLabel(car) : ""}`}
                   className={`mt-5 grid gap-3 transition-opacity duration-200 ${stale ? "opacity-50" : ""} ${view === "grid" ? "grid-cols-2 sm:gap-4 xl:grid-cols-3 2xl:grid-cols-4" : "grid-cols-1"}`}
@@ -497,7 +498,7 @@ export function CatalogPage() {
                   ))}
                 </ul>
                 <div className="mt-10 flex flex-col items-center gap-5">
-                  <p className="text-[14px] text-ink/55">
+                  <p className="text-[14px] text-ink/65">
                     {t.catalog.shown(
                       Math.min(start + visible.length, shown.length),
                       shown.length,

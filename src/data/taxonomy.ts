@@ -23,6 +23,10 @@ export interface Cat {
 }
 
 const m = (f: string) => asset(`media/${f}.webp`)
+/** 200 px copy of an illustration, for icons (see scripts/make-media-sizes.ts) */
+export const small = (src: string) => src.replace(/\.webp$/, '-sm.webp')
+/** srcset for a section illustration: 800 px copy and the 1600 px original */
+export const tileSrcSet = (src: string) => `${src.replace(/\.webp$/, '-md.webp')} 800w, ${src} 1600w`
 const other = { slug: 'inshe', ua: 'Інше', ru: 'Другое' }
 
 /** the full tree, including sections that have no products right now (used by the importer) */

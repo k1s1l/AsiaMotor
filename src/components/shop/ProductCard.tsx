@@ -19,7 +19,7 @@ export function ProductCard({ p, view = 'grid', i = 0 }: { p: Product; view?: 'g
     </Link>
   )
   const meta = (
-    <p className="flex flex-wrap items-center gap-x-2 text-[12.5px] text-ink/55">
+    <p className="flex flex-wrap items-center gap-x-2 text-[12.5px] text-ink/65">
       <span className="font-mono">{p.article || p.code}</span>
     </p>
   )

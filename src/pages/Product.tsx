@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router'
 import { Check, Copy, Info, MessageCircle, Minus, Phone, Plus, Truck } from 'lucide-react'
 import { useI18n } from '../i18n'
 import { useStore } from '../store'
-import { compatByMake, compatLabel, getProduct, getProductById, priceDate, similar, type Product } from '../data/catalog'
+import { compatByMake, compatLabel, getProduct, getProductById, priceDate, similar, thumbOf, type Product } from '../data/catalog'
 import { findMake } from '../data/vehicles'
 import { findCat, findSub } from '../data/taxonomy'
 import { company } from '../data/company'
@@ -22,7 +22,7 @@ function Gallery({ p }: { p: Product }) {
     return (
       <div className="lg:sticky lg:top-24">
         <ProductImage p={p} className="aspect-[5/2] rounded-[24px] lg:aspect-square" />
-        <p className="mt-3 flex gap-2 text-[12.5px] leading-relaxed text-ink/50">
+        <p className="mt-3 flex gap-2 text-[12.5px] leading-relaxed text-ink/65">
           <Info size={14} className="mt-0.5 shrink-0" /> {t.product.photoNote}
         </p>
       </div>
@@ -40,6 +40,7 @@ function Gallery({ p }: { p: Product }) {
         <img
           key={p.images[i]}
           src={p.images[i]}
+          fetchPriority={i === 0 ? 'high' : undefined}
           alt={p.name.ua}
           className="aspect-square w-full animate-[fadeIn_.4s_ease] object-contain transition-transform duration-300 ease-out"
           style={zoom ? { transform: 'scale(1.8)', transformOrigin: `${zoom.x}% ${zoom.y}%` } : undefined}
@@ -49,7 +50,7 @@ function Gallery({ p }: { p: Product }) {
         <div className="mt-3 flex gap-2 overflow-x-auto">
           {p.images.map((src, n) => (
             <button key={src + n} onClick={() => setI(n)} aria-label={`${n + 1}`} aria-pressed={i === n} className={`shrink-0 overflow-hidden rounded-xl ring-2 transition ${i === n ? 'ring-accent' : 'ring-transparent opacity-70 hover:opacity-100'}`}>
-              <img src={src} alt="" className="h-20 w-20 bg-white object-contain" loading="lazy" />
+              <img src={thumbOf(src)} alt="" className="h-20 w-20 bg-white object-contain" loading="lazy" />
             </button>
           ))}
         </div>
@@ -132,7 +133,7 @@ function ProductView({ p }: { p: Product }) {
             <h1 className="text-[clamp(24px,2.6vw,34px)] font-bold leading-[1.15] tracking-[-0.02em]">{name}</h1>
             <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-[14px]">
               <div className="flex items-center gap-2">
-                <dt className="text-ink/55">{t.product.article}:</dt>
+                <dt className="text-ink/65">{t.product.article}:</dt>
                 <dd className="flex items-center gap-1.5 font-mono font-medium">
                   {p.article || '—'}
                   <button onClick={copy} className="text-ink/40 hover:text-ink" aria-label={t.common.copy} title={copied ? t.common.copied : t.common.copy}>
@@ -141,7 +142,7 @@ function ProductView({ p }: { p: Product }) {
                 </dd>
               </div>
               <div className="flex gap-2">
-                <dt className="text-ink/55">{t.product.code}:</dt>
+                <dt className="text-ink/65">{t.product.code}:</dt>
                 <dd className="font-mono font-medium">{p.code}</dd>
               </div>
             </dl>
@@ -176,7 +177,7 @@ function ProductView({ p }: { p: Product }) {
                   <Phone size={15} /> {company.phones[0].display}
                 </a>
               </div>
-              <p className="mt-3 text-[12.5px] text-ink/45">{t.catalog.updated(priceDate.split('-').reverse().join('.'))}</p>
+              <p className="mt-3 text-[12.5px] text-ink/65">{t.catalog.updated(priceDate.split('-').reverse().join('.'))}</p>
               {(p.cat === 'kuzov' || p.cat === 'optyka') && (
                 <p className="mt-2 flex gap-2 text-[13px] text-amber-800">
                   <Info size={15} className="mt-0.5 shrink-0" /> {t.product.prepay}
@@ -214,7 +215,7 @@ function ProductView({ p }: { p: Product }) {
             <h2 className="font-display text-xl font-semibold uppercase tracking-tight">{t.product.compat}</h2>
             {cars.length ? (
               <>
-                <p className="mt-2 text-[14px] text-ink/55">{t.product.compatCount(p.compat.length)}</p>
+                <p className="mt-2 text-[14px] text-ink/65">{t.product.compatCount(p.compat.length)}</p>
                 <div className="mt-4 divide-y divide-ink/8 rounded-2xl border border-ink/10 bg-white">
                   {cars.map(([make, models]) => {
                     const mk = findMake(p.compat.find((c) => (findMake(c.make)?.name ?? c.make) === make)?.make)
@@ -236,7 +237,7 @@ function ProductView({ p }: { p: Product }) {
                     )
                   })}
                 </div>
-                <p className="mt-3 flex gap-2 text-[13px] text-ink/55">
+                <p className="mt-3 flex gap-2 text-[13px] text-ink/65">
                   <Info size={14} className="mt-0.5 shrink-0" /> {t.product.compatNote}
                 </p>
               </>
@@ -258,7 +259,7 @@ function ProductView({ p }: { p: Product }) {
                 ] as [string, string][]
               ).map(([k, v]) => (
                 <div key={k} className="flex justify-between gap-6 px-4 py-3">
-                  <dt className="text-ink/55">{k}</dt>
+                  <dt className="text-ink/65">{k}</dt>
                   <dd className="text-right font-medium">{v}</dd>
                 </div>
               ))}
