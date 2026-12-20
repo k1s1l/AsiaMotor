@@ -13,6 +13,8 @@ import { ORIGIN } from '../src/lib/seo'
 const BASE = process.env.BASE_PATH ?? '/'
 const DIST = join(import.meta.dirname, '..', 'dist')
 const abs = (path: string) => ORIGIN + BASE.replace(/\/$/, '') + path
+/** absolute URL of a photo; file names such as ЦБ-00001499.webp are percent-encoded for crawlers */
+const absImg = (src: string) => (/^https:/.test(src) ? src : encodeURI(abs(src)))
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const template = readFileSync(join(DIST, 'index.html'), 'utf8')
 
@@ -25,6 +27,8 @@ interface Page {
   jsonLd?: object[]
   noindex?: boolean
   priority?: number
+  /** picture for link previews in messengers and social networks (absolute URL); the site image by default */
+  image?: string
 }
 
 const crumbs = (items: [string, string][]) => ({
@@ -119,6 +123,7 @@ const pages: Page[] = [
       title: `${p.name.ua} — купити, ціна | Asia Motor`,
       description: `${p.name.ua}. Артикул ${p.article || p.code}. ${cars ? `${cars}${p.compat.length > 5 ? '…' : ''}. ` : ''}Ціна ${formatPrice(p.price)}, в наявності. Доставка по Україні, склад у Запоріжжі.`,
       h1: p.name.ua,
+      ...(p.images[0] ? { image: absImg(p.images[0]) } : {}),
       jsonLd: [
         {
           '@context': 'https://schema.org',
@@ -126,7 +131,7 @@ const pages: Page[] = [
           name: p.name.ua,
           sku: p.code,
           ...(p.article ? { mpn: p.article } : {}),
-          ...(p.images.length ? { image: p.images.map((src) => (/^https:/.test(src) ? src : abs(src))) } : {}),
+          ...(p.images.length ? { image: p.images.map(absImg) } : {}),
           category: `${cat.ua} / ${sub.ua}`,
           offers: { '@type': 'Offer', price: p.price, priceCurrency: p.currency, availability: `https://schema.org/${p.stock === 'low' ? 'LimitedAvailability' : 'InStock'}`, url: abs(`/product/${p.slug}`) },
         },
@@ -152,6 +157,10 @@ function render(pg: Page) {
     `<meta property="og:description" content="${esc(pg.description)}" />`,
     `<meta property="og:url" content="${abs(pg.path)}" />`,
     `<meta property="og:locale" content="uk_UA" />`,
+    `<meta property="og:site_name" content="Asia Motor" />`,
+    `<meta property="og:image" content="${esc(pg.image ?? abs('/og.jpg'))}" />`,
+    ...(pg.image ? [] : [`<meta property="og:image:width" content="1200" />`, `<meta property="og:image:height" content="630" />`]),
+    `<meta name="twitter:card" content="${pg.image ? 'summary' : 'summary_large_image'}" />`,
     ...(pg.jsonLd ?? []).map((j, i) => `<script type="application/ld+json"${i === 0 ? ' id="ld-json"' : ''}>${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`),
   ].join('\n    ')
   const body = `<noscript><h1>${esc(pg.h1)}</h1><p>${esc(pg.description)}</p>${pg.links?.length ? `<ul>${pg.links.map(([href, label]) => `<li><a href="${BASE.replace(/\/$/, '')}${href}">${esc(label)}</a></li>`).join('')}</ul>` : ''}</noscript>`

@@ -44,13 +44,29 @@ export function FitBadge({ p, full }: { p: Product; full?: boolean }) {
 export function ProductImage({ p, className = '', eager, compact }: { p: Product; className?: string; eager?: boolean; compact?: boolean }) {
   const { t } = useI18n()
   if (p.images[0])
-    return <img src={p.images[0]} alt={p.name.ua} loading={eager ? 'eager' : 'lazy'} decoding="async" className={`w-full bg-white object-contain ${className}`} />
+    return (
+      <img
+        src={p.thumb ?? p.images[0]}
+        // the 400 px copy for normal screens, the full photo where the card is shown large or on a dense screen
+        srcSet={p.thumb ? `${p.thumb} 400w, ${p.images[0]} 800w` : undefined}
+        sizes={compact ? '80px' : '(min-width: 1024px) 300px, 50vw'}
+        alt={p.name.ua}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+        onError={(e) => {
+          // a missing thumbnail must not leave an empty card
+          const img = e.currentTarget
+          if (img.src !== new URL(p.images[0], location.href).href) (img.removeAttribute('srcset'), (img.src = p.images[0]))
+        }}
+        className={`w-full bg-white object-contain ${className}`}
+      />
+    )
   return (
     <span className={`flex w-full flex-col items-center justify-center gap-2 bg-[linear-gradient(145deg,#efede8,#e3e0d9)] p-3 text-center ${className}`}>
       <Camera size={compact ? 18 : 22} className="text-ink/30" aria-hidden="true" />
       {!compact && (
         <>
-          <span className="max-w-full truncate font-mono text-[12px] font-semibold tracking-wide text-ink/55">{p.article || p.code}</span>
+          <span className="max-w-full truncate font-mono text-[12px] font-semibold tracking-wide text-ink/65">{p.article || p.code}</span>
           <span className="text-[11.5px] text-ink/45">{t.product.photoOnRequest}</span>
         </>
       )}
@@ -87,7 +103,7 @@ export function AddToCart({ p, qty = 1, size = 'md', full }: { p: Product; qty?:
 export function Crumbs({ items }: { items: { to?: string; label: string }[] }) {
   return (
     <nav aria-label="Breadcrumb" className="no-scrollbar -mx-4 overflow-x-auto px-4">
-      <ol className="flex items-center gap-1.5 whitespace-nowrap text-[13px] text-ink/55">
+      <ol className="flex items-center gap-1.5 whitespace-nowrap text-[13px] text-ink/65">
         {items.map((it, i) => (
           <li key={i} className="flex items-center gap-1.5">
             {i > 0 && <ChevronRight size={13} className="text-ink/30" />}

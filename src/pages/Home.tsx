@@ -4,7 +4,7 @@ import { ArrowRight, ArrowUpRight, Mail, Phone } from 'lucide-react'
 import { useI18n } from '../i18n'
 import { useStore } from '../store'
 import { countBy, getProductById, products, query, type Product } from '../data/catalog'
-import { findCat, findSub, taxonomy } from '../data/taxonomy'
+import { findCat, findSub, taxonomy, tileSrcSet } from '../data/taxonomy'
 import { makes, carLabel } from '../data/vehicles'
 import { company } from '../data/company'
 import { Hero } from '../components/Hero'
@@ -106,7 +106,7 @@ export function HomePage() {
               <li key={c.slug} data-reveal data-delay={(i % 4) * 0.05} className={i === 0 ? 'sm:col-span-2 lg:col-span-1 xl:col-span-2' : ''}>
                 <div className="group relative flex h-full flex-col overflow-hidden rounded-[22px] border border-ink/8 bg-white">
                   <Link to={`/catalog/${c.slug}`} className="img-zoom relative block overflow-hidden bg-ink">
-                    <img src={c.image} alt="" loading="lazy" className={`w-full object-cover opacity-95 ${i === 0 ? 'aspect-[16/7] xl:aspect-[16/6.4]' : 'aspect-[16/8]'}`} />
+                    <img src={c.image} srcSet={tileSrcSet(c.image)} sizes={i === 0 ? '(min-width: 1280px) 1240px, 100vw' : '(min-width: 1024px) 40vw, (min-width: 640px) 50vw, 100vw'} alt="" loading="lazy" className={`w-full object-cover opacity-95 ${i === 0 ? 'aspect-[16/7] xl:aspect-[16/6.4]' : 'aspect-[16/8]'}`} />
                     <span className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/10 to-transparent" />
                     <span className="absolute inset-x-4 bottom-3 flex items-end justify-between gap-3 text-white">
                       <span className="font-display text-[19px] font-semibold uppercase leading-[1.05] tracking-[-0.01em]">{c[lang]}</span>
@@ -208,7 +208,7 @@ export function HomePage() {
                 </li>
               ))}
             </ul>
-            <p className="mt-4 max-w-2xl text-[13px] text-ink/50">{t.home.brandsNote}</p>
+            <p className="mt-4 max-w-2xl text-[13px] text-ink/65">{t.home.brandsNote}</p>
           </section>
 
           <ProductRail title={t.home.recent} items={recentItems} />

@@ -58,7 +58,7 @@ export function ContactsPage() {
         <p className="mt-4 max-w-[62ch] text-[16px] leading-relaxed text-ink/65">{t.info.contactsLead}</p>
         <div className="mt-10 grid gap-3 sm:grid-cols-2">
           <section className="rounded-[20px] border border-ink/10 bg-white p-6">
-            <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink/50">{t.info.phones}</h2>
+            <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink/65">{t.info.phones}</h2>
             {company.phones.map((p) => (
               <a key={p.href} href={p.href} className="mt-3 flex items-center gap-3 font-display text-[26px] font-semibold tabular-nums hover:text-accent">
                 <Phone size={20} className="text-accent" /> {p.display}
@@ -66,15 +66,15 @@ export function ContactsPage() {
             ))}
           </section>
           <section className="rounded-[20px] border border-ink/10 bg-white p-6">
-            <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink/50">{t.info.email}</h2>
+            <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink/65">{t.info.email}</h2>
             <a href={`mailto:${company.email}`} className="mt-3 flex items-center gap-3 text-[19px] font-semibold hover:text-accent">
               <Mail size={19} className="text-accent" /> {company.email}
             </a>
-            <h2 className="mt-6 text-[13px] font-semibold uppercase tracking-wider text-ink/50">{t.info.address}</h2>
+            <h2 className="mt-6 text-[13px] font-semibold uppercase tracking-wider text-ink/65">{t.info.address}</h2>
             <a href={company.mapUrl} target="_blank" rel="noreferrer" className="mt-3 flex items-start gap-3 text-[17px] font-semibold hover:text-accent">
               <MapPin size={19} className="mt-0.5 shrink-0 text-accent" /> {company.address[lang]}
             </a>
-            <p className="mt-2 pl-8 text-[14px] text-ink/55">{t.info.schedule}</p>
+            <p className="mt-2 pl-8 text-[14px] text-ink/65">{t.info.schedule}</p>
           </section>
         </div>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">

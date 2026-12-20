@@ -24,6 +24,7 @@ npm run dev
 | `npm run build:pages` | сборка для GitHub Pages (`/AsiaMotor/`) + статические HTML всех страниц, `sitemap.xml`, `robots.txt` |
 | `npm run deploy:docs` | `build:pages` и копирование результата в `docs/` (папку публикует GitHub Pages) |
 | `npm run catalog:import -- прайс.xls` | обновить каталог из прайса 1С (см. `spec/07-launch.md`) |
+| `npm run catalog:thumbs` | пересоздать миниатюры фото товаров (400 px) после ручного добавления фото |
 | `npm run test:pricing` | тесты движка ценообразования |
 | `npm run model:inspect` | какие узлы 3D-модели попадают в какой этап сборки |
 | `npm run model:optimize -- in.glb out.glb` | оптимизация новой модели для сайта |

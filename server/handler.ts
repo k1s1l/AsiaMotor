@@ -62,9 +62,18 @@ function phone(v: unknown) {
 
 const isEmail = (s: string) => /^[^\s@<>()",;:]{1,64}@[^\s@<>()",;:]+\.[a-z]{2,}$/i.test(s)
 
+/** Date and time in Kyiv, where the shop is: "2026-12-20 23:50". */
+function kyivTime(d = new Date()) {
+  const f = Object.fromEntries(
+    new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Kyiv', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+      .formatToParts(d)
+      .map((x) => [x.type, x.value]),
+  )
+  return `${f.year}-${f.month}-${f.day} ${f.hour}:${f.minute}`
+}
+
 function orderId() {
-  const d = new Date()
-  const ymd = `${String(d.getUTCFullYear()).slice(2)}${String(d.getUTCMonth() + 1).padStart(2, '0')}${String(d.getUTCDate()).padStart(2, '0')}`
+  const ymd = kyivTime().slice(2, 10).replace(/-/g, '')
   const rnd = crypto.getRandomValues(new Uint32Array(1))[0] % 9000
   return `AM-${ymd}-${1000 + rnd}`
 }
@@ -195,7 +204,7 @@ function render(m: Mail) {
         .map((r) => `<tr>${r.map((c) => `<td style="${cell}">${esc(c)}</td>`).join('')}</tr>`)
         .join('')}</tbody>${m.table.total ? `<tfoot><tr><td colspan="${m.table.head.length - 1}" style="${cell};text-align:right;font-weight:700">Разом</td><td style="${cell};font-weight:700">${esc(m.table.total)}</td></tr></tfoot>` : ''}</table>`
     : ''
-  const html = `<div style="font-family:Arial,sans-serif;color:#0a0b0d;max-width:720px"><h2 style="margin:0 0 14px">${esc(m.subject)}</h2><table style="border-collapse:collapse;width:100%;font-size:14px">${rows}</table>${table}<p style="color:#8a8a8a;font-size:12px;margin-top:20px">Заявка з сайту Asia Motor · ${new Date().toISOString().replace('T', ' ').slice(0, 16)} UTC</p></div>`
+  const html = `<div style="font-family:Arial,sans-serif;color:#0a0b0d;max-width:720px"><h2 style="margin:0 0 14px">${esc(m.subject)}</h2><table style="border-collapse:collapse;width:100%;font-size:14px">${rows}</table>${table}<p style="color:#8a8a8a;font-size:12px;margin-top:20px">Заявка з сайту Asia Motor · ${kyivTime()} (Київ)</p></div>`
   const plain = [m.subject, '', ...m.rows.map(([k, v]) => `${k}: ${v}`), ...(m.table ? ['', ...m.table.rows.map((r) => r.join(' | ')), `Разом: ${m.table.total}`] : [])].join('\n')
   return { html, plain }
 }

@@ -8,7 +8,7 @@ import { StoreProvider } from './store'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '') || '/'}>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <I18nProvider>
         <StoreProvider>
           <App />
